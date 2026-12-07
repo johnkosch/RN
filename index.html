@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roman Numeral & Figured Bass Practice</title>
+<script src="https://www.verovio.org/javascript/latest/verovio-toolkit-wasm.js"></script>
+<style>
+:root{--ink:#202a35;--muted:#647180;--paper:#f5f7fa;--panel:#fff;--line:#dce2e8;--blue:#285c83;--blue2:#eaf2f8;--green:#24744d;--greenbg:#eaf6ef;--red:#a33d3d;--redbg:#fbefef;--shadow:0 8px 28px rgba(28,43,57,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+.shell{max-width:1180px;margin:0 auto;padding:30px 22px 64px}.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.eyebrow{font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;color:var(--blue);font-weight:800}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);font-size:.8rem;background:#fff}
+.hero{margin-bottom:24px}.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,5vw,3.3rem);font-weight:600;letter-spacing:-.035em;margin:5px 0 8px}.hero p{color:var(--muted);margin:0;max-width:760px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin:18px 0}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}.mode-toggle{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#f5f7fa;flex-shrink:0}.mode-toggle button{border:0;border-radius:7px;background:transparent;color:var(--muted);padding:8px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.mode-toggle button[aria-pressed="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(20,35,50,.12)}@media(max-width:700px){.panel-head{flex-wrap:wrap}.mode-toggle{width:100%}.mode-toggle button{flex:1}}.panel h2{font-size:1.08rem;margin:0 0 4px}.sub{color:var(--muted);font-size:.88rem}
+.key-picker{margin:0 0 16px;padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fbfcfd}.key-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.key-picker h3{font-size:.95rem;margin:0 0 3px}.key-picker p{font-size:.8rem;color:var(--muted);margin:0}.key-picker-actions{display:flex;gap:7px;flex-wrap:wrap}.key-action{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 9px;font-size:.76rem;font-weight:650;color:var(--ink);cursor:pointer}.key-action:hover{border-color:var(--blue);background:var(--blue2)}.key-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 10px}.key-option{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid #e3e8ed;border-radius:8px;background:#fff;font-size:.84rem;cursor:pointer}.key-option input{accent-color:var(--blue);width:15px;height:15px;margin:0}.score-wrap{width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid #e6e9ed;border-radius:12px;background:#fff;padding:8px 10px;min-height:190px;max-height:330px}.score-wrap svg{display:block;width:100%;height:auto;max-height:310px;margin:0 auto}.score-loading{padding:50px 16px;text-align:center;color:var(--muted)}
+.practice-layout{display:flex;flex-direction:column;gap:10px;align-items:stretch}.analysis-side{min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px}.analysis-side .analysis-intro{font-size:.82rem;margin:0 0 10px}.analysis-side .analysis-grid{gap:8px}.analysis-side .chord-card{padding:9px 8px}.analysis-side .rn-input{font-size:1.05rem;padding:9px 5px}.analysis-side .tools{gap:6px;margin:10px 0 2px;padding:8px}.analysis-side .tool-btn{min-width:34px;padding:6px 8px}.analysis-side .tool-label{font-size:.68rem}.analysis-side .actions{gap:7px;margin-top:12px}.analysis-side .primary,.analysis-side .secondary-btn{padding:8px 10px;font-size:.82rem}
+@media(max-width:820px){.analysis-side .analysis-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.analysis-intro{margin:0 0 14px;color:var(--muted);font-size:.9rem}.analysis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.chord-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:#fbfcfd;padding:14px 12px}.chord-number{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;margin-bottom:9px}.field-entry{display:flex;align-items:center;gap:6px}.rn-input{width:100%;min-width:0;border:1px solid #cbd4dc;border-radius:8px;padding:11px 8px;font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;text-align:center;background:white;color:var(--ink)}.rn-input::placeholder{font-family:Inter,system-ui,sans-serif;font-size:.78rem;color:#9aa5af}
+.field-result{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;font:800 14px/1 system-ui,sans-serif;color:transparent;background:transparent}.field-result.correct{color:var(--green);background:var(--greenbg)}.field-result.incorrect{color:var(--red);background:var(--redbg)}.rn-input.mark-correct{border:2px solid var(--green);background:var(--greenbg)}.rn-input.mark-incorrect{border:2px solid var(--red);background:var(--redbg)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 4px;padding:12px;border:1px solid #e3e8ed;border-radius:10px;background:#fbfcfd}.tool-label{font-size:.75rem;color:var(--muted);font-weight:750;margin-right:2px}.tool-btn,.secondary-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;color:var(--ink);font-weight:650;cursor:pointer}.tool-btn{font-family:Georgia,serif;font-size:1.08rem;min-width:42px}.tool-btn:hover,.secondary-btn:hover{border-color:var(--blue);background:var(--blue2)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.primary{background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:9px;padding:10px 15px;font-weight:750;cursor:pointer}.primary:hover{background:#1d496a}.secondary-btn{padding:10px 13px}.status{font-size:.86rem;color:var(--muted);min-height:1.3em;margin-top:12px}.grade-summary{margin-top:12px;border-radius:12px;padding:13px 15px;background:var(--blue2);border:1px solid #d3e2ed}.grade-summary.good{background:var(--greenbg);border-color:#c7e6d3}.grade-summary.bad{background:var(--redbg);border-color:#efd0d0}.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+button:focus-visible,input:focus-visible{outline:3px solid #91b9d6;outline-offset:2px}
+@media(max-width:760px){.key-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.shell{padding:20px 13px 45px}.panel{padding:16px}.panel-head{display:block}.pill{display:inline-block;margin-top:8px}.analysis-grid{grid-template-columns:1fr}.key-picker-head{display:block}.key-picker-actions{margin-top:10px}.key-options{grid-template-columns:repeat(2,minmax(0,1fr))}.score-wrap{overflow-x:auto}.score-wrap svg{min-width:0}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="topline"><div class="eyebrow">Harmonic analysis · Written practice</div><div class="pill" id="bank-count-pill">15 root-position / 24 any-inversion progressions</div></div>
+  <header class="hero"><h1>Roman Numeral & Figured Bass Practice</h1><p>Analyze each three-chord progression in the notated major key. Enter a Roman numeral for every chord, including any required figured bass.</p></header>
+  <section class="panel" aria-labelledby="progression-title">
+    <div class="panel-head"><div><h2 id="progression-title">Three-chord progression</h2><div class="sub">Read from left to right. The bass and upper voices are shown on a grand staff.</div></div><div class="mode-toggle" role="group" aria-label="Progression difficulty"><button type="button" data-mode="root" aria-pressed="true">Root position</button><button type="button" data-mode="any" aria-pressed="false">Any inversion</button></div><span class="pill" id="exercise-pill">Root position · Progression 1 / 15</span></div>
+
+    <div class="practice-layout">
+    <div class="score-wrap" id="score"><div class="score-loading">Loading musical notation…</div></div>
+    <div class="analysis-side">
+      <p class="analysis-intro">Enter the complete Roman numeral for each chord. Use the buttons to insert figured-bass numbers and the diminished symbol, or type directly into a field.</p>
+      <div class="analysis-grid" id="analysis-grid">
+        <div class="chord-card"><div class="chord-number">Chord 1</div><div class="field-entry"><input class="rn-input" aria-label="Roman numeral for chord 1" placeholder="e.g. I" autocomplete="off"><span class="field-result" id="rn-result-1" aria-live="polite"></span></div></div>
+        <div class="chord-card"><div class="chord-number">Chord 2</div><div class="field-entry"><input class="rn-input" aria-label="Roman numeral for chord 2" placeholder="Roman numeral" autocomplete="off"><span class="field-result" id="rn-result-2" aria-live="polite"></span></div></div>
+        <div class="chord-card"><div class="chord-number">Chord 3</div><div class="field-entry"><input class="rn-input" aria-label="Roman numeral for chord 3" placeholder="Roman numeral" autocomplete="off"><span class="field-result" id="rn-result-3" aria-live="polite"></span></div></div>
+      </div>
+      <div class="tools" aria-label="Roman numeral and figured bass formatting tools">
+        <span class="tool-label">FIGURED BASS</span>
+        <button class="tool-btn" data-insert="⁶" title="Insert figured-bass 6">⁶</button>
+        <button class="tool-btn" data-insert="⁶⁴" title="Insert figured-bass 6-4">⁶⁴</button>
+        <button class="tool-btn" data-insert="⁷" title="Insert figured-bass 7">⁷</button>
+        <button class="tool-btn" data-insert="⁶₅" title="Insert figured-bass 6-5">⁶₅</button>
+        <button class="tool-btn" data-insert="⁴₃" title="Insert figured-bass 4-3">⁴₃</button>
+        <button class="tool-btn" data-insert="⁴₂" title="Insert figured-bass 4-2">⁴₂</button>
+        <button class="tool-btn" data-insert="²" title="Insert figured-bass 2">²</button>
+        <span class="tool-label" style="margin-left:8px">QUALITY</span>
+        <button class="tool-btn" data-insert="°" title="Insert diminished symbol">°</button>
+      </div>
+      <div class="actions"><button class="primary" id="grade-analysis">Check analysis</button><button class="secondary-btn" id="clear-analysis">Clear answers</button><button class="secondary-btn" id="new-progression">New progression</button></div>
+      <div class="status" id="analysis-status" aria-live="polite"></div>
+      <div class="grade-summary hidden" id="grade-summary" aria-live="polite"></div>
+    </div>
+    </div>
+    <section class="key-picker" aria-labelledby="key-picker-title">
+      <div class="key-picker-head"><div><h3 id="key-picker-title">Available major keys</h3><p>Choose the keys that may be used for transposition. At least one key must remain selected.</p></div><div class="key-picker-actions"><button type="button" class="key-action" id="select-default-keys">Default keys</button><button type="button" class="key-action" id="select-all-keys">Select all</button></div></div>
+      <div class="key-options" id="key-options" aria-label="Major key choices"></div>
+    </section>
+  </section>
+  <p class="note">Progressions are transposed to a randomly selected key from the available major keys.</p>
+</main>
+<script>
+const exerciseBank = [{"id": 1, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["b", 2], "upper": [["g", 3], ["f", 4], ["d", 5]]}, {"bass": ["a", 2], "upper": [["a", 3], ["e", 4], ["c", 5]]}], "expected": ["I", "V65", "vi"]}, {"id": 2, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["d", 3], "upper": [["f", 3], ["d", 4], ["a", 4]]}, {"bass": ["b", 2], "upper": [["g", 3], ["d", 4], ["g", 4]]}], "expected": ["I", "ii", "V6"]}, {"id": 3, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["f", 3], "upper": [["a", 3], ["f", 4], ["d", 5]]}, {"bass": ["g", 3], "upper": [["e", 4], ["c", 5]]}], "expected": ["I", "ii6", "I64"]}, {"id": 4, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["f", 3], "upper": [["a", 3], ["f", 4], ["c", 5]]}, {"bass": ["e", 3], "upper": [["c", 4], ["g", 4], ["c", 5]]}], "expected": ["I", "IV", "I6"]}, {"id": 5, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["c", 3], "upper": [["a", 3], ["f", 4], ["c", 5]]}, {"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}], "expected": ["I", "IV64", "I"]}, {"id": 6, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["d", 3], "upper": [["g", 3], ["f", 4], ["b", 4]]}, {"bass": ["e", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}], "expected": ["I", "V43", "I6"]}, {"id": 7, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["g", 3], "upper": [["b", 3], ["f", 4], ["d", 5]]}, {"bass": ["a", 3], "upper": [["c", 4], ["e", 4], ["c", 5]]}], "expected": ["I", "V7", "vi"]}, {"id": 8, "progression": [{"bass": ["c", 3], "upper": [["g", 3], ["e", 4], ["c", 5]]}, {"bass": ["f", 3], "upper": [["b", 3], ["g", 4], ["d", 5]]}, {"bass": ["e", 3], "upper": [["c", 4], ["g", 4], ["c", 5]]}], "expected": ["I", "V42", "I6"]}, {"id": 9, "progression": [{"bass": ["c", 3], "upper": [["c", 4], ["g", 4], ["e", 5]]}, {"bass": ["d", 3], "upper": [["b", 3], ["f", 4], ["d", 5]]}, {"bass": ["e", 3], "upper": [["c", 4], ["e", 4], ["c", 5]]}], "expected": ["I", "vii°6", "I6"]}];
+const rootPositionBank = [{"id":1,"progression":[{"bass":["c",3],"upper":[["c",4],["e",4],["g",4]]},{"bass":["g",3],"upper":[["b",3],["d",4],["g",4]]},{"bass":["c",3],"upper":[["c",4],["e",4],["g",4]]}],"expected":["I","V","I"]},{"id":2,"progression":[{"bass":["c",3],"upper":[["g",3],["e",4],["c",5]]},{"bass":["g",3],"upper":[["g",3],["d",4],["b",4]]},{"bass":["c",3],"upper":[["g",3],["e",4],["c",5]]}],"expected":["I","V","I"]},{"id":3,"progression":[{"bass":["c",3],"upper":[["c",4],["g",4],["e",5]]},{"bass":["g",3],"upper":[["b",3],["g",4],["d",5]]},{"bass":["c",3],"upper":[["c",4],["g",4],["e",5]]}],"expected":["I","V","I"]},{"id":4,"progression":[{"bass":["c",3],"upper":[["c",4],["e",4],["g",4]]},{"bass":["f",3],"upper":[["c",4],["f",4],["a",4]]},{"bass":["c",3],"upper":[["c",4],["e",4],["g",4]]}],"expected":["I","IV","I"]},{"id":5,"progression":[{"bass":["c",3],"upper":[["g",3],["e",4],["c",5]]},{"bass":["f",3],"upper":[["a",3],["f",4],["c",5]]},{"bass":["c",3],"upper":[["g",3],["e",4],["c",5]]}],"expected":["I","IV","I"]},{"id":6,"progression":[{"bass":["c",3],"upper":[["g",3],["c",4],["e",4]]},{"bass":["f",3],"upper":[["a",3],["c",4],["f",4]]},{"bass":["c",3],"upper":[["g",3],["c",4],["e",4]]}],"expected":["I","IV","I"]},{"id":7,"progression":[{"bass":["c",3],"upper":[["c",4],["e",4],["g",4]]},{"bass":["f",3],"upper":[["c",4],["f",4],["a",4]]},{"bass":["g",3],"upper":[["b",3],["d",4],["g",4]]}],"expected":["I","IV","V"]},{"id":8,"progression":[{"bass":["c",3],"upper":[["g",3],["e",4],["c",5]]},{"bass":["f",3],"upper":[["a",3],["f",4],["c",5]]},{"bass":["g",3],"upper":[["g",3],["d",4],["b",4]]}],"expected":["I","IV","V"]},{"id":9,"progression":[{"bass":["c",3],"upper":[["c",4],["g",4],["e",5]]},{"bass":["f",3],"upper":[["c",4],["a",4],["f",5]]},{"bass":["g",3],"upper":[["b",3],["g",4],["d",5]]}],"expected":["I","IV","V"]},{"id":10,"progression":[{"bass":["f",3],"upper":[["c",4],["f",4],["a",4]]},{"bass":["g",3],"upper":[["b",3],["d",4],["g",4]]},{"bass":["c",3],"upper":[["c",4],["e",4],["g",4]]}],"expected":["IV","V","I"]},{"id":11,"progression":[{"bass":["f",3],"upper":[["a",3],["f",4],["c",5]]},{"bass":["g",3],"upper":[["g",3],["d",4],["b",4]]},{"bass":["c",3],"upper":[["g",3],["e",4],["c",5]]}],"expected":["IV","V","I"]},{"id":12,"progression":[{"bass":["f",3],"upper":[["c",4],["a",4],["f",5]]},{"bass":["g",3],"upper":[["b",3],["g",4],["d",5]]},{"bass":["c",3],"upper":[["c",4],["g",4],["e",5]]}],"expected":["IV","V","I"]},{"id":13,"progression":[{"bass":["f",3],"upper":[["c",4],["f",4],["a",4]]},{"bass":["c",3],"upper":[["c",4],["e",4],["g",4]]},{"bass":["g",3],"upper":[["b",3],["d",4],["g",4]]}],"expected":["IV","I","V"]},{"id":14,"progression":[{"bass":["f",3],"upper":[["a",3],["f",4],["c",5]]},{"bass":["c",3],"upper":[["g",3],["e",4],["c",5]]},{"bass":["g",3],"upper":[["g",3],["d",4],["b",4]]}],"expected":["IV","I","V"]},{"id":15,"progression":[{"bass":["f",3],"upper":[["c",4],["a",4],["f",5]]},{"bass":["c",3],"upper":[["c",4],["g",4],["e",5]]},{"bass":["g",3],"upper":[["b",3],["g",4],["d",5]]}],"expected":["IV","I","V"]}];
+const majorKeys = [
+ {label:'C-flat major',short:'C♭',tonic:'c',semitones:-1,scale:['c','d','e','f','g','a','b'],sig:{c:-1,d:-1,e:-1,f:-1,g:-1,a:-1,b:-1},meiSig:'7f'},
+ {label:'G-flat major',short:'G♭',tonic:'g',semitones:-6,scale:['g','a','b','c','d','e','f'],sig:{b:-1,e:-1,a:-1,d:-1,g:-1,c:-1},meiSig:'6f'},
+ {label:'D-flat major',short:'D♭',tonic:'d',semitones:1,scale:['d','e','f','g','a','b','c'],sig:{b:-1,e:-1,a:-1,d:-1,g:-1},meiSig:'5f'},
+ {label:'A-flat major',short:'A♭',tonic:'a',semitones:-4,scale:['a','b','c','d','e','f','g'],sig:{b:-1,e:-1,a:-1,d:-1},meiSig:'4f'},
+ {label:'E-flat major',short:'E♭',tonic:'e',semitones:3,scale:['e','f','g','a','b','c','d'],sig:{b:-1,e:-1,a:-1},meiSig:'3f'},
+ {label:'B-flat major',short:'B♭',tonic:'b',semitones:-2,scale:['b','c','d','e','f','g','a'],sig:{b:-1,e:-1},meiSig:'2f'},
+ {label:'F major',short:'F',tonic:'f',semitones:5,scale:['f','g','a','b','c','d','e'],sig:{b:-1},meiSig:'1f'},
+ {label:'C major',short:'C',tonic:'c',semitones:0,scale:['c','d','e','f','g','a','b'],sig:{},meiSig:'0'},
+ {label:'G major',short:'G',tonic:'g',semitones:-5,scale:['g','a','b','c','d','e','f'],sig:{f:1},meiSig:'1s'},
+ {label:'D major',short:'D',tonic:'d',semitones:2,scale:['d','e','f','g','a','b','c'],sig:{f:1,c:1},meiSig:'2s'},
+ {label:'A major',short:'A',tonic:'a',semitones:-3,scale:['a','b','c','d','e','f','g'],sig:{f:1,c:1,g:1},meiSig:'3s'},
+ {label:'E major',short:'E',tonic:'e',semitones:4,scale:['e','f','g','a','b','c','d'],sig:{f:1,c:1,g:1,d:1},meiSig:'4s'},
+ {label:'B major',short:'B',tonic:'b',semitones:-1,scale:['b','c','d','e','f','g','a'],sig:{f:1,c:1,g:1,d:1,a:1},meiSig:'5s'},
+ {label:'F-sharp major',short:'F♯',tonic:'f',semitones:-6,scale:['f','g','a','b','c','d','e'],sig:{f:1,c:1,g:1,d:1,a:1,e:1},meiSig:'6s'},
+ {label:'C-sharp major',short:'C♯',tonic:'c',semitones:1,scale:['c','d','e','f','g','a','b'],sig:{c:1,d:1,e:1,f:1,g:1,a:1,b:1},meiSig:'7s'}
+];
+const letterNaturalPitch={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+const sourceLetters=['c','d','e','f','g','a','b'];
+function transposeNote(note,key){
+ const [sourceLetter,sourceOctave,sourceAccidental]=note;
+ const degree=sourceLetters.indexOf(sourceLetter);
+ const targetLetter=key.scale[degree];
+ const sourceAlteration=sourceAccidental==='f'?-1:sourceAccidental==='s'?1:sourceAccidental==='ss'?2:sourceAccidental==='ff'?-2:0;
+ const signatureAlteration=key.sig[targetLetter]||0;
+ const totalAlteration=signatureAlteration+sourceAlteration;
+ const sourceMidi=(sourceOctave+1)*12+letterNaturalPitch[sourceLetter]+sourceAlteration;
+ const targetMidi=sourceMidi+key.semitones;
+ const targetOctave=Math.floor((targetMidi-letterNaturalPitch[targetLetter]-totalAlteration)/12)-1;
+ let accidental;
+ if(totalAlteration!==signatureAlteration){
+  accidental=totalAlteration===0?'n':totalAlteration===1?'s':totalAlteration===-1?'f':totalAlteration===2?'ss':totalAlteration===-2?'ff':'n';
+ }
+ return accidental?[targetLetter,targetOctave,accidental]:[targetLetter,targetOctave];
+}
+function transposeProgression(source,key){
+ return source.map(ch=>({bass:transposeNote(ch.bass,key),upper:ch.upper.map(note=>transposeNote(note,key))}));
+}
+const anyInversionBank=[...rootPositionBank.map(ex=>({...ex,source:'Easy',bankKey:`easy-${ex.id}`})),...exerciseBank.map(ex=>({...ex,source:'Hard',bankKey:`hard-${ex.id}`}))];
+let activeExercise,activeKey,progression,focusedInput=null,previousExerciseId=null,previousKeyLabel=null,activeMode='root',consecutiveEasyInAny=0;
+const defaultKeyLabels=['F major','C major','G major','D major','B-flat major'];
+function getCurrentBank(){return activeMode==='root'?rootPositionBank:anyInversionBank;}
+function getExerciseLabel(){return `Progression ${activeExercise.id}`;}
+function getSelectedKeys(){
+ const labels=[...document.querySelectorAll('.key-choice:checked')].map(input=>input.value);
+ return majorKeys.filter(key=>labels.includes(key.label));
+}
+function renderKeyOptions(){
+ const host=document.getElementById('key-options');
+ host.innerHTML=majorKeys.map(key=>`<label class="key-option"><input class="key-choice" type="checkbox" value="${key.label}" ${defaultKeyLabels.includes(key.label)?'checked':''}><span>${key.short} major</span></label>`).join('');
+ host.querySelectorAll('.key-choice').forEach(input=>input.addEventListener('change',()=>{
+  const checked=getSelectedKeys();
+  if(!checked.length){input.checked=true;return;}
+  if(!checked.some(key=>key.label===activeKey?.label) && activeExercise){
+   const choices=checked.filter(key=>key.label!==previousKeyLabel);
+   activeKey=(choices.length?choices:checked)[Math.floor(Math.random()*(choices.length?choices:checked).length)];
+   previousKeyLabel=activeKey.label;
+   progression=transposeProgression(activeExercise.progression,activeKey);
+   document.getElementById('exercise-pill').textContent=`${activeMode==='root'?'Root position':'Any inversion'} · ${getExerciseLabel()} / ${getCurrentBank().length} · ${activeKey.label}`;
+   document.getElementById('grade-summary').className='grade-summary hidden';
+   renderScore();
+  }
+ }));
+}
+document.getElementById('select-default-keys').addEventListener('click',()=>{
+ document.querySelectorAll('.key-choice').forEach(input=>input.checked=defaultKeyLabels.includes(input.value));
+ refreshKeyIfNeeded();
+});
+document.getElementById('select-all-keys').addEventListener('click',()=>{
+ document.querySelectorAll('.key-choice').forEach(input=>input.checked=true);
+});
+function refreshKeyIfNeeded(){
+ const selected=getSelectedKeys();
+ if(!selected.some(key=>key.label===activeKey?.label) && activeExercise){
+  activeKey=selected[Math.floor(Math.random()*selected.length)];previousKeyLabel=activeKey.label;
+  progression=transposeProgression(activeExercise.progression,activeKey);
+  document.getElementById('exercise-pill').textContent=`${activeMode==='root'?'Root position':'Any inversion'} · ${getExerciseLabel()} / ${getCurrentBank().length} · ${activeKey.label}`;
+  document.getElementById('grade-summary').className='grade-summary hidden';renderScore();
+ }
+}
+renderKeyOptions();
+function pickNewExercise(){
+ const bank=getCurrentBank();
+ let choices=bank.filter(ex=>(ex.bankKey||`easy-${ex.id}`)!==previousExerciseId);
+ if(!choices.length)choices=bank;
+ // In Any inversion, force a Hard progression after three consecutive Easy draws.
+ if(activeMode==='any' && consecutiveEasyInAny>=3){
+  const hardChoices=choices.filter(ex=>ex.source==='Hard');
+  if(hardChoices.length)choices=hardChoices;
+ }
+ activeExercise=choices[Math.floor(Math.random()*choices.length)];
+ if(activeMode==='any'){
+  consecutiveEasyInAny=activeExercise.source==='Easy'?consecutiveEasyInAny+1:0;
+ }
+ previousExerciseId=activeExercise.bankKey||`easy-${activeExercise.id}`;
+ const selectedKeys=getSelectedKeys();
+ let keyChoices=selectedKeys.filter(k=>k.label!==previousKeyLabel);
+ if(!keyChoices.length)keyChoices=selectedKeys;
+ activeKey=keyChoices[Math.floor(Math.random()*keyChoices.length)];
+ previousKeyLabel=activeKey.label;
+ progression=transposeProgression(activeExercise.progression,activeKey);
+ document.getElementById('exercise-pill').textContent=`${activeMode==='root'?'Root position':'Any inversion'} · ${getExerciseLabel()} / ${getCurrentBank().length} · ${activeKey.label}`;
+ document.getElementById('grade-summary').className='grade-summary hidden';
+ document.getElementById('analysis-status').textContent='';
+ document.querySelectorAll('.rn-input').forEach((input,i)=>{
+  input.value='';input.classList.remove('mark-correct','mark-incorrect');
+  const marker=document.getElementById(`rn-result-${i+1}`);
+  marker.className='field-result';marker.textContent='';marker.removeAttribute('aria-label');
+ });
+ renderScore();
+}
+function makeMEI(){
+ const measures=progression.map((ch,i)=>{
+  const meiAccid=p=>p[2]?` accid="${p[2]}"`:'';
+  const note=p=>`<note pname="${p[0]}" oct="${p[1]}"${meiAccid(p)} dur="1"/>`;
+  // Four-note chords: bottom two pitches (bass plus lowest upper note)
+  // belong in bass clef; top two upper pitches belong in treble clef.
+  // Progression 3, chord 3 has only three pitches: bass note below,
+  // with both upper notes remaining in treble clef.
+  const threeNoteException=activeExercise.source==='Hard' && activeExercise.id===3 && i===2;
+  const trebleNotes=threeNoteException?ch.upper:ch.upper.slice(1);
+  const bassNotes=threeNoteException?[ch.bass]:[ch.bass,ch.upper[0]];
+  const treble=trebleNotes.map(note).join('');
+  const bass=bassNotes.map(note).join('');
+  return `<measure n="${i+1}"><staff n="1"><layer n="1"><chord>${treble}</chord></layer></staff><staff n="2"><layer n="1"><chord>${bass}</chord></layer></staff></measure>`;
+ }).join('');
+ return `<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><meiHead><fileDesc><titleStmt><title>Roman Numeral and Figured Bass Practice</title></titleStmt><pubStmt><p>Practice exercise</p></pubStmt></fileDesc></meiHead><music><body><mdiv><score><scoreDef meter.count="4" meter.unit="4"><staffGrp symbol="brace" barthru="true"><staffDef n="1" lines="5" clef.shape="G" clef.line="2" key.sig="${activeKey.meiSig}" key.mode="major"/><staffDef n="2" lines="5" clef.shape="F" clef.line="4" key.sig="${activeKey.meiSig}" key.mode="major"/></staffGrp></scoreDef><section>${measures}</section></score></mdiv></body></music>`;
+}
+function renderScore(){
+ const host=document.getElementById('score');
+ try{
+  if(!window.verovio||!verovio.toolkit){host.innerHTML='<div class="score-loading">Notation library could not be loaded. Check your internet connection and reload.</div>';return;}
+  const tk=new verovio.toolkit();
+  tk.setOptions({pageWidth:1800,pageHeight:440,scale:68,adjustPageHeight:true,breaks:'none',spacingLinear:2.2,spacingNonLinear:2.2,header:'none',footer:'none',svgViewBox:true,justify:true});
+  tk.loadData(makeMEI());
+  const svg=tk.renderToSVG(1,{});
+  if(!svg)throw new Error('Verovio returned an empty SVG');
+  host.innerHTML=svg;
+ }catch(e){host.innerHTML='<div class="score-loading">The notation could not be rendered. Please try a new progression or reload the page.</div>';console.error('Progression rendering failed:',e);}
+}
+function normalizeRN(value){
+ return (value||'').trim()
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,ch=>({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'}[ch]))
+  .replace(/[₀₁₂₃₄₅₆₇₈₉]/g,ch=>({'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9'}[ch]))
+  .replace(/[\s{}]/g,'').replace(/o/gi,'°').replace(/-/g,'');
+}
+function showFieldResult(input,marker,correct){
+ input.classList.toggle('mark-correct',correct);input.classList.toggle('mark-incorrect',!correct);
+ marker.className='field-result '+(correct?'correct':'incorrect');
+ marker.textContent=correct?'✓':'×';marker.setAttribute('aria-label',correct?'Correct':'Incorrect');
+}
+document.querySelectorAll('.rn-input').forEach(input=>{
+ input.addEventListener('focus',()=>focusedInput=input);
+ input.addEventListener('click',()=>focusedInput=input);
+});
+document.querySelectorAll('[data-insert]').forEach(btn=>{
+ btn.addEventListener('mousedown',e=>e.preventDefault());
+ btn.addEventListener('click',()=>{
+  if(!focusedInput){focusedInput=document.querySelector('.rn-input');focusedInput.focus();}
+  const start=focusedInput.selectionStart??focusedInput.value.length;
+  const end=focusedInput.selectionEnd??start;
+  focusedInput.setRangeText(btn.dataset.insert,start,end,'end');
+  focusedInput.dispatchEvent(new Event('input',{bubbles:true}));focusedInput.focus();
+ });
+});
+document.getElementById('grade-analysis').addEventListener('click',()=>{
+ let correctCount=0;
+ const inputs=[...document.querySelectorAll('.rn-input')];
+ inputs.forEach((input,i)=>{
+  const entered=normalizeRN(input.value).toUpperCase();
+  const expected=normalizeRN(activeExercise.expected[i]).toUpperCase();
+  const correct=entered===expected;
+  if(correct)correctCount++;
+  showFieldResult(input,document.getElementById(`rn-result-${i+1}`),correct);
+ });
+ const summary=document.getElementById('grade-summary');
+ summary.className='grade-summary '+(correctCount===3?'good':'bad');
+ summary.innerHTML=`<strong>${correctCount} of 3 correct.</strong> ${correctCount===3?'Excellent work!':'Review the marked answers and try again.'}`;
+});
+document.getElementById('clear-analysis').addEventListener('click',()=>{
+ document.querySelectorAll('.rn-input').forEach((input,i)=>{
+  input.value='';input.classList.remove('mark-correct','mark-incorrect');
+  const marker=document.getElementById(`rn-result-${i+1}`);
+  marker.className='field-result';marker.textContent='';marker.removeAttribute('aria-label');
+ });
+ document.getElementById('grade-summary').className='grade-summary hidden';
+ document.getElementById('analysis-status').textContent='';
+});
+document.getElementById('new-progression').addEventListener('click',pickNewExercise);
+
+document.querySelectorAll('.mode-toggle button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const nextMode=button.dataset.mode;
+  if(nextMode===activeMode)return;
+  activeMode=nextMode;
+  previousExerciseId=null;
+  consecutiveEasyInAny=0;
+  document.querySelectorAll('.mode-toggle button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  pickNewExercise();
+ });
+});
+
+function startWhenReady(){
+ if(window.verovio&&verovio.module){verovio.module.onRuntimeInitialized=()=>{pickNewExercise();};}
+ else{window.addEventListener('load',()=>setTimeout(()=>{pickNewExercise();},900));}
+}
+startWhenReady();
+</script>
+</body>
+</html>
